@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import dns from "dns";
+import { createRequestScopedFetch } from "@/lib/requestScopedFetch";
 import https from "https";
 import { getWcCredentials } from "@/lib/utils/loadEnv";
 import { verifyAuth, unauthorizedResponse, forbiddenResponse } from "@/lib/security";
@@ -350,7 +351,8 @@ interface StockVerdict {
 
 async function findUnavailableLineItems(
   lineItems: OrderLineItem[],
-  marketCode: string | undefined
+  marketCode: string | undefined,
+  fetchProducts = fetchOrdersBackend
 ): Promise<StockVerdict[]> {
   const productIds = Array.from(
     new Set(
@@ -367,7 +369,7 @@ async function findUnavailableLineItems(
   const timer = setTimeout(() => controller.abort(), STOCK_CHECK_TIMEOUT_MS);
 
   try {
-    const res = await fetchOrdersBackend(url, {
+    const res = await fetchProducts(url, {
       method: "GET",
       headers: backendHeaders(),
       signal: controller.signal,
@@ -442,7 +444,8 @@ async function findOverstatedDiscount(
   marketCode: string | undefined,
   currencyCode: string | undefined,
   destinationCountry: string | undefined,
-  rules: DiscountRule[]
+  rules: DiscountRule[],
+  fetchProducts = fetchOrdersBackend
 ): Promise<DiscountVerdict | null> {
   const claimed = feeLines.reduce((sum, fee) => {
     const total = parseMoney(fee.total);
@@ -467,7 +470,7 @@ async function findOverstatedDiscount(
   const timer = setTimeout(() => controller.abort(), DISCOUNT_CHECK_TIMEOUT_MS);
 
   try {
-    const res = await fetchOrdersBackend(url, {
+    const res = await fetchProducts(url, {
       method: "GET",
       headers: backendHeaders(),
       signal: controller.signal,
@@ -1221,6 +1224,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Start the fresh stock lookup while customer and promotion checks run.
+    // The promotion check reads the same response, with an independent body.
+    const fetchCheckoutProducts = createRequestScopedFetch(fetchOrdersBackend);
+    const unavailableItems = findUnavailableLineItems(orderData.line_items, market.code, fetchCheckoutProducts);
+
     // Resolve both guest and authenticated checkouts by email in the target
     // market. Numeric customer IDs are not portable across multisite blogs.
     let resolvedCustomerId = 0;
@@ -1331,7 +1339,8 @@ export async function POST(request: NextRequest) {
           market.code,
           currencyCode,
           orderData.shipping?.country || orderData.billing?.country,
-          rules
+          rules,
+          fetchCheckoutProducts
         );
       } catch {
         // The entitlement could not be established. Let the order through
@@ -1362,7 +1371,7 @@ export async function POST(request: NextRequest) {
     // Last check before the order exists. Everything above this point is
     // arithmetic on what the customer was shown; this asks the catalogue
     // whether the goods can actually be sold.
-    const unavailable = await findUnavailableLineItems(orderData.line_items, market.code);
+    const unavailable = await unavailableItems;
     if (unavailable.length > 0) {
       const detail = unavailable
         .map((entry) =>
