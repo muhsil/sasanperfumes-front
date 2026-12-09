@@ -34,7 +34,7 @@ import { triggerHaptic } from "@/lib/utils/haptics";
 import { fbTrackViewContent } from "@/lib/utils/fbpixel";
 import { trackAnalyticsEvent } from "@/lib/utils/analytics";
 import { useMarketPrefix } from "@/hooks/useMarketPrefix";
-import { getFragranceNotePresentation, parseFragranceKeyNotes } from "@/lib/utils/fragranceNotes";
+import { getFragranceNotePresentation, getFragranceNoteText, parseFragranceKeyNotes } from "@/lib/utils/fragranceNotes";
 
 function getDisplayPrice(product: WCProduct, selectedVariation?: WCProductVariation | null) {
   if (selectedVariation?.prices) {
@@ -1816,7 +1816,7 @@ export function ProductDetail({ product, locale, addonForms = [], englishCategor
                     <>
                       <div className="px-3 py-3 text-center" title={presentation.allNotes}>
                         <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-brand-muted">{note.label}</p>
-                        <p className="mt-0.5 break-words text-xs font-medium capitalize text-brand-primary">{presentation.label}</p>
+                        <p className="mt-0.5 break-words text-xs font-medium capitalize text-brand-primary">{getFragranceNoteText(note.value, isRTL)}</p>
                       </div>
                     </>
                   );
