@@ -25,6 +25,8 @@ export interface Store {
   country: string;
   googleMapsUrl: string;
   image: string;
+  badge?: string;
+  badgeAr?: string;
 }
 
 interface Region {
@@ -219,9 +221,16 @@ export default function StoreLocatorClient({ dict, locale, stores: storeList, co
 
                       {/* Store Details */}
                       <div className="p-5">
-                        <h4 className="text-sm font-normal text-brand-primary">
-                          {isRTL ? store.nameAr : store.name}
-                        </h4>
+                        <div className="flex items-start justify-between gap-3">
+                          <h4 className="text-sm font-normal text-brand-primary">
+                            {isRTL ? store.nameAr : store.name}
+                          </h4>
+                          {(isRTL ? store.badgeAr : store.badge) && (
+                            <span className="shrink-0 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                              {isRTL ? store.badgeAr : store.badge}
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-3 space-y-2">
                           <div className="flex items-center gap-2 text-brand-primary/60">
                             <Building2 className="h-3.5 w-3.5 flex-shrink-0" />

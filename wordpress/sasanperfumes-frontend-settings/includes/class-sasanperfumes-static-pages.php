@@ -323,6 +323,8 @@ function sasanperfumes_sp_page_configs() {
                     'region'=>['label'=>'Region slug','class'=>'regular-text'],
                     'country'=>['label'=>'Country slug (uae/oman)','class'=>'regular-text'],
                     'google_maps_url'=>['label'=>'Google Maps URL'],
+                    'badge_en'=>['label'=>'Badge Text (EN)','class'=>'regular-text'],
+                    'badge_ar'=>['label'=>'Badge Text (AR)','class'=>'regular-text','rtl'=>true],
                     'image'=>['label'=>'Store Image','type'=>'image'],
                 ]],
             ],

@@ -45,6 +45,8 @@ export default async function StoreLocatorPage({ params }: StoreLocatorPageProps
     country: item.country || "",
     googleMapsUrl: item.google_maps_url || "",
     image: item.image || "",
+    badge: item.badge?.en || item.badge_en || "",
+    badgeAr: item.badge?.ar || item.badge_ar || "",
   })).map((s, i) => ({ ...s, id: i + 1 }));
 
   const content = {
