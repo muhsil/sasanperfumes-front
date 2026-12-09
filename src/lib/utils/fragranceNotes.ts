@@ -1,5 +1,3 @@
-import { getFragranceNoteImage } from "./fragranceNoteImages";
-
 type NoteEntry = { arabic: string; english: string };
 
 const ingredientEntries: Array<[string, string]> = [
@@ -76,6 +74,8 @@ const ingredientEntries: Array<[string, string]> = [
   ["Birch", "خشب البتولا"],
   ["Woods", "الأخشاب"],
   ["Woody Notes", "نفحات خشبية"],
+  ["Woody", "نفحات خشبية"],
+  ["Blends Musky", "مزيج المسك"],
   ["White Woods", "الأخشاب البيضاء"],
   ["Warm Woods", "الأخشاب الدافئة"],
   ["Smoky Woods", "أخشاب دخانية"],
@@ -402,7 +402,6 @@ export function getFragranceNotePresentation(value: string, arabic: boolean) {
   return {
     original: entry?.english ?? first,
     label: arabic ? entry?.arabic ?? first : entry?.english ?? first,
-    image: entry ? getFragranceNoteImage(entry.english) : null,
     allNotes: value,
   };
 }

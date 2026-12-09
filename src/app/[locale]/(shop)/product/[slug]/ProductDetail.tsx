@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { Heart, Minus, Plus, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Move, Check, Star, Wind } from "lucide-react";
+import { Heart, Minus, Plus, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Move, Check, Star } from "lucide-react";
 import { Badge } from "@/components/common/Badge";
 import { FormattedPrice } from "@/components/common/FormattedPrice";
 import { CountdownTimer } from "@/components/common/CountdownTimer";
@@ -1809,22 +1809,12 @@ export function ProductDetail({ product, locale, addonForms = [], englishCategor
               <h3 className="mb-3 text-sm font-medium text-brand-primary">
                 {keyNotes.length > 0 ? (isRTL ? "النفحات الرئيسية" : "Key Notes") : (isRTL ? "المكونات العطرية" : "Fragrance Notes")}
               </h3>
-              <div className="grid w-full max-w-[280px] grid-cols-3 gap-2 sm:max-w-[312px] sm:gap-3">
+              <div className="grid w-full max-w-sm grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-2">
                 {fragranceNoteRows.map((note) => {
                   const presentation = getFragranceNotePresentation(note.value, isRTL);
                   const content = (
                     <>
-                      {presentation.image ? (
-                        <div className="relative aspect-square">
-                          <Image src={presentation.image} alt={isRTL ? `صورة تعبيرية عن ${presentation.label}` : `Representative fragrance image for ${presentation.label}`} fill sizes="(max-width: 639px) 86px, 96px" className="object-cover" />
-                        </div>
-                      ) : (
-                        <div className="flex aspect-square flex-col items-center justify-center gap-2 bg-[#eee8df]" role="img" aria-label={isRTL ? `رمز نفحة عطرية: ${presentation.label}` : `Fragrance note symbol: ${presentation.label}`}>
-                          <Wind className="h-7 w-7 text-brand-muted/60" aria-hidden="true" />
-                          <span className="text-[9px] tracking-wide text-brand-muted">{isRTL ? "نفحة عطرية" : "Fragrance Note"}</span>
-                        </div>
-                      )}
-                      <div className="px-1 py-2 text-center" title={presentation.allNotes}>
+                      <div className="px-3 py-3 text-center" title={presentation.allNotes}>
                         <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-brand-muted">{note.label}</p>
                         <p className="mt-0.5 break-words text-xs font-medium capitalize text-brand-primary">{presentation.label}</p>
                       </div>

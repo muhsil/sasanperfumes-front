@@ -206,25 +206,11 @@ export default async function BrandDetailPage({ params, searchParams }: BrandPag
               {notes.map((note, idx) => {
                 const noteTitle = decodeHtmlEntities(pickLocale(note.title, locale, ""));
                 const noteDesc = decodeHtmlEntities(pickLocale(note.description, locale, ""));
-                const noteImage = note.image?.trim() || "";
                 return (
                   <div
                     key={idx}
                     className="relative border-b border-white/10 px-4 py-8 transition-colors duration-300 hover:bg-[#2b2b2b]"
                   >
-                    {noteImage && (
-                      <div className="mb-4 h-16 w-16 overflow-hidden rounded-full bg-white/10 transition-colors duration-300">
-                        <Image
-                          src={noteImage}
-                          alt={noteTitle || brandName}
-                          width={64}
-                          height={64}
-                          className="h-full w-full object-cover"
-                          style={{ objectPosition: "center" }}
-                          unoptimized={shouldUseUnoptimizedImage(noteImage)}
-                        />
-                      </div>
-                    )}
                     {noteTitle && <h3 className="note-title mb-2 text-base font-medium text-white transition-colors duration-300 md:text-lg">{noteTitle}</h3>}
                     {noteDesc && <p className="note-desc text-xs leading-relaxed text-white/65 transition-colors duration-300">{noteDesc}</p>}
                   </div>
