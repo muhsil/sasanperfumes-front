@@ -71,18 +71,6 @@ function buildCountries(storeList: Store[]): Country[] {
   return result;
 }
 
-function getStoreFallbackImage(store: Store): string {
-  const key = `${store.name} ${store.nameAr} ${store.region} ${store.city} ${store.cityAr} ${store.floor} ${store.floorAr}`.toLowerCase();
-  if (key.includes("muwaileh") || key.includes("مويلح")) return "/images/store-locator/sharjah-muwaileh.svg";
-  if (key.includes("central souk") || key.includes("السوق المركزي")) return "/images/store-locator/sharjah-central-souk.svg";
-  if (key.includes("shuwaiheen") || key.includes("الشويهين")) return "/images/store-locator/sharjah-al-shuwaiheen.svg";
-  if (key.includes("khalifa city") || key.includes("مدينة خليفة")) return "/images/store-locator/abu-dhabi-khalifa-city.svg";
-  if (key.includes("industrial area 17") || key.includes("الصناعية 17")) return "/images/store-locator/sharjah-office.svg";
-  if (key.includes("mirdif") || key.includes("مردف")) return "/images/store-locator/dubai-mirdif.svg";
-  if (key.includes("ras al khaimah") || key.includes("رأس الخيمة")) return "/images/store-locator/ras-al-khaimah-sheikh-saqr.svg";
-  return "/images/store-locator/store-default.svg";
-}
-
 interface StoreLocatorDict {
   heroTitle: string;
   heroSubtitle: string;
@@ -202,30 +190,31 @@ export default function StoreLocatorClient({ dict, locale, stores: storeList, co
               </div>
 
               {/* Store Cards Grid */}
-              <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {country.regions.flatMap((region) =>
                   region.stores.map((store) => (
-                    <div key={store.id} className="group overflow-hidden rounded-[28px] border border-[#e7ded7] bg-white shadow-[0_10px_30px_rgba(29,24,20,0.04)] transition-transform duration-300 hover:-translate-y-1">
-                      {/* Store Image */}
-                      <div className="relative aspect-[16/10] overflow-hidden bg-[#f8f3ef]">
-                        <Image
-                          src={store.image || getStoreFallbackImage(store)}
-                          alt={isRTL ? store.nameAr : store.name}
-                          fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-primary/60 to-transparent p-4">
-                          <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-primary">
-                            <MapPin className="h-3 w-3 text-brand-gold" />
-                            Google Maps
-                          </div>
-                        </div>
+                    <div key={store.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#e7ded7] bg-white shadow-[0_4px_20px_rgba(29,24,20,0.04)] transition-shadow duration-200 hover:shadow-[0_12px_32px_rgba(29,24,20,0.10)]">
+                      {/* Localized map preview; retain custom store photography when supplied. */}
+                      <div className="relative flex h-44 items-center justify-center overflow-hidden bg-[#f6f1eb]">
+                        {store.image ? (
+                          <Image src={store.image} alt={isRTL ? store.nameAr : store.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                        ) : (
+                          <>
+                            <div aria-hidden="true" className="absolute inset-0 opacity-50 [background-image:linear-gradient(32deg,transparent_42%,white_42%,white_46%,transparent_46%),linear-gradient(145deg,transparent_38%,white_38%,white_43%,transparent_43%),linear-gradient(90deg,#e8dfd3_1px,transparent_1px),linear-gradient(#e8dfd3_1px,transparent_1px)] [background-size:100%_100%,100%_100%,40px_40px,40px_40px]" />
+                            <div className="relative flex flex-col items-center gap-2">
+                              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white bg-white/90 text-[#9c784c] shadow-[0_6px_18px_rgba(111,83,49,0.12)]">
+                                <MapPin aria-hidden="true" className="h-8 w-8" strokeWidth={1.5} />
+                              </div>
+                              <span className="rounded-full bg-white/90 px-4 py-1 text-sm font-medium text-brand-primary">{isRTL ? store.cityAr : store.city}</span>
+                            </div>
+                          </>
+                        )}
                       </div>
 
                       {/* Store Details */}
-                      <div className="p-5">
+                      <div className="flex flex-1 flex-col p-5">
                         <div className="flex items-start justify-between gap-3">
-                          <h4 className="text-sm font-normal text-brand-primary">
+                          <h4 className="text-base font-semibold leading-6 text-brand-primary">
                             {isRTL ? store.nameAr : store.name}
                           </h4>
                           {(isRTL ? store.badgeAr : store.badge) && (
@@ -234,14 +223,14 @@ export default function StoreLocatorClient({ dict, locale, stores: storeList, co
                             </span>
                           )}
                         </div>
-                        <div className="mt-3 space-y-2">
-                          <div className="flex items-center gap-2 text-brand-primary/60">
-                            <Building2 className="h-3.5 w-3.5 flex-shrink-0" />
-                            <span className="text-xs">{isRTL ? store.floorAr : store.floor}</span>
+                        <div className="mb-5 mt-3 space-y-2.5">
+                          <div className="flex items-start gap-2.5 text-brand-primary/70">
+                            <Building2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#9c784c]" />
+                            <span className="text-sm leading-5">{isRTL ? store.floorAr : store.floor}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-brand-primary/60">
-                            <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-                            <span className="text-xs">{isRTL ? store.cityAr : store.city}</span>
+                          <div className="flex items-start gap-2.5 text-brand-primary/70">
+                            <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#9c784c]" />
+                            <span className="text-sm leading-5">{isRTL ? store.cityAr : store.city}</span>
                           </div>
                         </div>
 
@@ -249,9 +238,9 @@ export default function StoreLocatorClient({ dict, locale, stores: storeList, co
                           href={store.googleMapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-primary/12 bg-[#f8f3ef] px-4 py-2 text-xs font-medium tracking-[0.1em] text-brand-primary uppercase transition-colors hover:bg-brand-primary hover:text-white"
+                          className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#5d493c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
                         >
-                          <Navigation className="h-3 w-3" />
+                          <Navigation aria-hidden="true" className="h-4 w-4" />
                           {content.getDirections}
                         </a>
                       </div>
