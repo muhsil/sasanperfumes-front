@@ -77,6 +77,9 @@ function getStoreFallbackImage(store: Store): string {
   if (key.includes("central souk") || key.includes("السوق المركزي")) return "/images/store-locator/sharjah-central-souk.svg";
   if (key.includes("shuwaiheen") || key.includes("الشويهين")) return "/images/store-locator/sharjah-al-shuwaiheen.svg";
   if (key.includes("khalifa city") || key.includes("مدينة خليفة")) return "/images/store-locator/abu-dhabi-khalifa-city.svg";
+  if (key.includes("industrial area 17") || key.includes("الصناعية 17")) return "/images/store-locator/sharjah-office.svg";
+  if (key.includes("mirdif") || key.includes("مردف")) return "/images/store-locator/dubai-mirdif.svg";
+  if (key.includes("ras al khaimah") || key.includes("رأس الخيمة")) return "/images/store-locator/ras-al-khaimah-sheikh-saqr.svg";
   return "/images/store-locator/store-default.svg";
 }
 
