@@ -1013,7 +1013,7 @@ export function ProductDetail({ product, locale, addonForms = [], englishCategor
   const keyNotes = useMemo(() => parseFragranceKeyNotes(fragranceFields?.notes_raw), [fragranceFields?.notes_raw]);
   const fragranceNoteRows = useMemo(
     () =>
-      keyNotes.length > 0 ? keyNotes.map((value, index) => ({ label: isRTL ? `نفحة ${index + 1}` : `Note ${index + 1}`, value })) : [
+      keyNotes.length > 0 ? keyNotes.map((value) => ({ label: "", value })) : [
         {
           label: isRTL ? "المقدمة" : "Top",
           value: (fragranceNotes.top || (noteTerms.length > 0 ? noteTerms.slice(0, 1).join(", ") : "")).trim(),
@@ -1815,18 +1815,18 @@ export function ProductDetail({ product, locale, addonForms = [], englishCategor
                   const content = (
                     <>
                       <div className="px-3 py-3 text-center" title={presentation.allNotes}>
-                        <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-brand-muted">{note.label}</p>
+                        {note.label && <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-brand-muted">{note.label}</p>}
                         <p className="mt-0.5 break-words text-xs font-medium capitalize text-brand-primary">{getFragranceNoteText(note.value, isRTL)}</p>
                       </div>
                     </>
                   );
                   const noteSlug = noteValueToSlug(presentation.original);
                   return noteSlug ? (
-                    <Link key={note.label} href={`${marketPrefix}/${locale}/notes/${noteSlug}`} className="min-w-0 overflow-hidden rounded-lg border border-brand-border/60 bg-[#faf7f3] transition-colors hover:border-brand-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
+                    <Link key={note.label || note.value} href={`${marketPrefix}/${locale}/notes/${noteSlug}`} className="min-w-0 overflow-hidden rounded-lg border border-brand-border/60 bg-[#faf7f3] transition-colors hover:border-brand-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary">
                       {content}
                     </Link>
                   ) : (
-                    <div key={note.label} className="min-w-0 overflow-hidden rounded-lg border border-brand-border/60 bg-[#faf7f3]">{content}</div>
+                    <div key={note.label || note.value} className="min-w-0 overflow-hidden rounded-lg border border-brand-border/60 bg-[#faf7f3]">{content}</div>
                   );
                 })}
               </div>
