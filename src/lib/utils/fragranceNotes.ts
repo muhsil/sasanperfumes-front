@@ -406,13 +406,9 @@ export function getFragranceNotePresentation(value: string, arabic: boolean) {
   };
 }
 
-/** Text-only cards retain every listed ingredient in the supplied note tier. */
+/** Compact product cards show the first main ingredient in each note tier. */
 export function getFragranceNoteText(value: string, arabic: boolean): string {
-  return value.split(/[,،;]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => getFragranceNotePresentation(part, arabic).label)
-    .join(arabic ? "، " : ", ");
+  return getFragranceNotePresentation(value, arabic).label;
 }
 
 /** Some houses publish key ingredients without a top/heart/base pyramid. */
