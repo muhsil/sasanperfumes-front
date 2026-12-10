@@ -288,6 +288,8 @@ function applyRequestRoutingHeaders(
   requestHeaders.set("x-locale", locale);
   if (market) {
     requestHeaders.set("x-market", market);
+  } else {
+    requestHeaders.delete("x-market");
   }
 
   const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || request.nextUrl.host;
@@ -326,7 +328,10 @@ export function proxy(request: NextRequest) {
     getMarketFromHost(request.headers.get("x-forwarded-host")) ||
     getMarketFromHost(request.headers.get("host")) ||
     getMarketFromHost(request.nextUrl.host);
-  const market = routeMarket || refererMarket || (MARKET_PREFIX_SEGMENTS.has(explicitMarket || "") ? explicitMarket : undefined) || hostMarket;
+  // A locale-prefixed storefront URL chooses its own market. The previous
+  // page is only a market hint for unprefixed API requests.
+  const market = routeMarket || (routeLocale ? hostMarket :
+    refererMarket || (MARKET_PREFIX_SEGMENTS.has(explicitMarket || "") ? explicitMarket : undefined) || hostMarket);
   const marketIsFromPath = Boolean(routeMarket);
 
   if (isBlockedRequest(request)) {

@@ -187,17 +187,19 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   }
 
   // Fetch products, gift product info (IDs and slugs), and bundle product slugs in parallel
-  const [{ products: allProducts }, giftProductInfo, bundleProductSlugs] = await Promise.all([
+  const [catalogue, giftProductInfo, bundleProductSlugs] = await Promise.all([
     getProductsByCategory(slug, {
       per_page: 100,
       locale: locale as Locale,
       currency: market.defaultCurrency,
       frontendHost,
       fetchAllPages: true,
-    }),
+    }).then((result) => ({ ...result, loadFailed: false })).catch(() => ({ products: [], loadFailed: true })),
     getFreeGiftProductInfo(market.defaultCurrency, frontendHost),
     getBundleEnabledProductSlugs(frontendHost),
   ]);
+
+  const allProducts = catalogue.products;
 
   // Filter out gift products from the category listing
   // Use both ID and slug matching to handle WPML translations (different IDs per locale)
@@ -286,6 +288,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       <Suspense fallback={<ProductGridSkeleton count={12} columns={6} />}>
         <CategoryClient
           products={products}
+          loadFailed={catalogue.loadFailed}
           locale={locale as Locale}
           toolbarTitle={categoryName}
           bundleProductSlugs={bundleProductSlugs}

@@ -39,6 +39,10 @@ export async function getRequestFrontendHost(marketHint?: string | string[] | nu
       return normalizedHost ? `${normalizedHost}/${explicitMarket}` : `${host}/${explicitMarket}`;
     }
 
+    // The proxy sets this from the current URL, including the main UAE host.
+    const routedHost = requestHeaders.get("x-frontend-host");
+    if (routedHost) return normalizeMarketHost(routedHost);
+
     return pickMarketAwareHost([
       requestHeaders.get("x-frontend-host"),
       referer,

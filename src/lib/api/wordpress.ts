@@ -981,7 +981,7 @@ async function fetchWPAPI<T>(
   options: FetchOptions = {}
 ): Promise<T | null> {
   const { revalidate = 300, tags, locale, noCache = false, frontendHost, apiBase, ignoreMarket = false } = options;
-  const market = ignoreMarket ? undefined : (extractWPMarketFromHost(frontendHost) || await detectMarketFromRequest());
+  const market = ignoreMarket ? undefined : ((frontendHost ? extractWPMarketFromHost(frontendHost) : await detectMarketFromRequest()));
   const cmsFrontendHost = ignoreMarket ? undefined : cmsFrontendHostForMarket(market, frontendHost);
   const rootApiBase = apiBase || WP_API_BASE;
   const cacheKey = JSON.stringify({
@@ -3542,7 +3542,7 @@ export async function getBlogPosts(
   perPage = 12,
   frontendHost?: string
 ): Promise<{ posts: BlogPost[]; total: number; totalPages: number }> {
-  const market = extractWPMarketFromHost(frontendHost) || await detectMarketFromRequest();
+  const market = (frontendHost ? extractWPMarketFromHost(frontendHost) : await detectMarketFromRequest());
   const url = `/wp/v2/posts?per_page=100&page=1&_embed=true`;
   const currentResult = await fetchBlogAPI(url, market, frontendHost, ["blog"], undefined);
 
@@ -3584,7 +3584,7 @@ export async function getBlogPosts(
 }
 
 export async function getBlogPost(slug: string, frontendHost?: string): Promise<BlogPost | null> {
-  const market = extractWPMarketFromHost(frontendHost) || await detectMarketFromRequest();
+  const market = (frontendHost ? extractWPMarketFromHost(frontendHost) : await detectMarketFromRequest());
   const url = `/wp/v2/posts?slug=${encodeURIComponent(slug)}&_embed=true`;
   const result = await fetchBlogAPI(url, market, frontendHost, ["blog", `blog-${slug}`]);
   if (!result) return null;

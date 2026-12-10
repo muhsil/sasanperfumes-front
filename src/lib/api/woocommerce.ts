@@ -262,6 +262,8 @@ async function detectMarketFromRequest(): Promise<string | undefined> {
     if (explicitMarket && KNOWN_MARKETS.has(explicitMarket)) {
       return explicitMarket;
     }
+    const routedHost = reqHeaders.get("x-frontend-host");
+    if (routedHost) return extractMarketFromHost(routedHost);
     const candidates = [
       reqHeaders.get("x-frontend-host"),
       reqHeaders.get("referer"),
@@ -537,7 +539,7 @@ function hasMeaningfulText(value?: string): boolean {
 
 async function requestMarketForLocale(locale?: Locale, frontendHost?: string): Promise<string | undefined> {
   void locale;
-  return extractMarketFromHost(frontendHost) || await detectMarketFromRequest();
+  return (frontendHost ? extractMarketFromHost(frontendHost) : await detectMarketFromRequest());
 }
 
 async function fetchAPI<T>(
@@ -546,7 +548,7 @@ async function fetchAPI<T>(
 ): Promise<T> {
   const { revalidate = 60, tags, locale, currency, frontendHost, apiBase } = options;
 
-  const market = extractMarketFromHost(frontendHost) || await detectMarketFromRequest();
+  const market = (frontendHost ? extractMarketFromHost(frontendHost) : await detectMarketFromRequest());
   const result = await fetchStoreAPI<T>(endpoint, {
     revalidate,
     tags,
@@ -565,7 +567,7 @@ async function fetchAPIWithPagination<T>(
 ): Promise<FetchAPIResponse<T>> {
   const { revalidate = 60, tags, locale, currency, frontendHost, apiBase } = options;
 
-  const market = extractMarketFromHost(frontendHost) || await detectMarketFromRequest();
+  const market = (frontendHost ? extractMarketFromHost(frontendHost) : await detectMarketFromRequest());
   const result = await fetchStoreAPI<T>(endpoint, {
     revalidate,
     tags,
@@ -605,7 +607,20 @@ async function fetchStoreAPI<T>(
   let lastError = "";
 
   for (const url of urls) {
-    const response = await fetchWithTimeout(url, fetchOptions);
+    // Retry transient catalogue failures once, bypassing the runtime cache.
+    // Both attempts use the same URL and market headers.
+    let response: Response | undefined;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        response = await fetchWithTimeout(url, attempt === 0 ? fetchOptions :
+          { ...fetchOptions, next: undefined, cache: "no-store" });
+        if (attempt === 0 && [429, 500, 502, 503, 504].includes(response.status)) continue;
+        break;
+      } catch (error) {
+        if (attempt === 1) throw error;
+      }
+    }
+    if (!response) throw new Error("Catalogue request failed");
 
     if (!response.ok) {
       lastError = `${response.status} ${response.statusText}`;
@@ -667,8 +682,11 @@ export async function getProducts(params?: {
   locale?: Locale;
   currency?: Currency;
   frontendHost?: string;
+  throwOnError?: boolean;
 }): Promise<WCProductsResponse> {
+  const requestMarket = params?.frontendHost ? extractMarketFromHost(params.frontendHost) : await detectMarketFromRequest();
   const cacheKey = JSON.stringify({
+    market: requestMarket || "intl",
     page: params?.page ?? "",
     per_page: params?.per_page ?? "",
     category: params?.category ?? "",
@@ -746,12 +764,13 @@ export async function getProducts(params?: {
     };
   } catch (error) {
     console.warn(`Failed to fetch products: ${formatFetchError(error)}`);
-    const market = extractMarketFromHost(params?.frontendHost) || await detectMarketFromRequest();
+    const market = (params?.frontendHost ? extractMarketFromHost(params.frontendHost) : await detectMarketFromRequest());
     if (!market && params?.locale && params.locale !== "en") {
       try {
         const fallback = await getProducts({
           ...params,
           locale: "en",
+          throwOnError: true,
         });
 
         return {
@@ -763,20 +782,13 @@ export async function getProducts(params?: {
       }
     }
 
-    if (market) {
-      return {
-        products: [],
-        total: 0,
-        totalPages: 0,
-      };
-    }
-
-    return {
-      products: [],
-      total: 0,
-      totalPages: 0,
-    };
+    // Reject so getCachedPromise evicts the failed request instead of storing
+    // a false empty catalogue for five minutes.
+    throw error;
   }
+  }).catch((error) => {
+    if (params?.throwOnError) throw error;
+    return { products: [], total: 0, totalPages: 0 };
   });
 }
 
@@ -1073,7 +1085,9 @@ export const getCategories = cache(async function getCategories(
   currency?: Currency,
   frontendHost?: string
 ): Promise<WCCategory[]> {
+  const requestMarket = frontendHost ? extractMarketFromHost(frontendHost) : await detectMarketFromRequest();
   const cacheKey = JSON.stringify({
+    market: requestMarket || "intl",
     locale: locale ?? "",
     currency: currency ?? "",
     frontendHost: frontendHost ?? "",
@@ -1092,9 +1106,9 @@ export const getCategories = cache(async function getCategories(
       return categories.filter((category) => !isHiddenStorefrontCategory(category));
     } catch (error) {
       console.warn(`Failed to fetch categories: ${formatFetchError(error)}`);
-      return [];
+      throw error;
     }
-  });
+  }).catch(() => []);
 });
 
 // Mapping of English category slugs to Arabic category slugs
@@ -1361,7 +1375,7 @@ export const getCategoryBySlug = cache(async function getCategoryBySlug(
   frontendHost?: string
 ): Promise<WCCategory | null> {
   try {
-    const market = extractMarketFromHost(frontendHost) || await detectMarketFromRequest();
+    const market = (frontendHost ? extractMarketFromHost(frontendHost) : await detectMarketFromRequest());
     const categories = await getCategories(locale, currency, frontendHost);
     
     // First, try to find by exact slug match, preferring the locale-appropriate row
@@ -1506,6 +1520,7 @@ export async function getProductsByCategory(
     for (const categoryId of categoryIdsToTry) {
       const firstPage = await getProducts({
         ...params,
+        throwOnError: true,
         category: categoryId.toString(),
         page: 1,
         per_page: pageSize,
@@ -1521,6 +1536,7 @@ export async function getProductsByCategory(
       for (let page = 2; page <= firstPage.totalPages; page += 1) {
         const pageResult = await getProducts({
           ...params,
+          throwOnError: true,
           category: categoryId.toString(),
           page,
           per_page: pageSize,
@@ -1542,6 +1558,7 @@ export async function getProductsByCategory(
     const result = await getProducts({
       category: categoryId.toString(),
       ...params,
+      throwOnError: true,
     });
 
     lastResult = result;
