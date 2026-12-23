@@ -1,6 +1,17 @@
 type NoteEntry = { arabic: string; english: string };
 
 const ingredientEntries: Array<[string, string]> = [
+  ["Sweet Vanilla", "الفانيليا الحلوة"],
+  ["Aquatic Notes", "نفحات مائية"],
+  ["Seaweed", "الأعشاب البحرية"],
+  ["Calone", "الكالون"],
+  ["Almdudler", "الألمدودلر"],
+  ["Powdery", "نفحات بودرية"],
+  ["Animal Notes", "نفحات حيوانية"],
+  ["Palisander Rosewood", "خشب الورد الباليسندر"],
+  ["Herbal", "نفحات عشبية"],
+  ["Muguet", "زنبق الوادي"],
+  ["Nagarmotha", "السعد الهندي"],
   ["Tiare Flower", "زهرة التياري"],
   ["Palo Santo", "خشب البالو سانتو"],
   ["Juniper Berry", "توت العرعر"],
