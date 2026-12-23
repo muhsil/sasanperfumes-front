@@ -406,7 +406,7 @@ export function getFragranceNotePresentation(value: string, arabic: boolean) {
   };
 }
 
-/** Text-only cards retain every verified ingredient supplied for the note tier. */
+/** Text-only cards retain every saved verified ingredient supplied for the note tier. */
 export function getFragranceNoteText(value: string, arabic: boolean): string {
   return value.replace(/^[^:]+:\s*/, "")
     .split(/[,،;]|\s+(?:and|with)\s+|\s+و\s+/i)
